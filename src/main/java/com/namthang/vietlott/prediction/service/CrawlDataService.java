@@ -1,6 +1,7 @@
 package com.namthang.vietlott.prediction.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.namthang.vietlott.prediction.config.Config;
 import com.namthang.vietlott.prediction.gateway.VietLottDataProvider;
 import com.namthang.vietlott.prediction.model.VietLottModel;
 import lombok.RequiredArgsConstructor;
@@ -10,6 +11,8 @@ import java.io.IOException;
 import java.time.LocalDate;
 import java.time.Year;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -26,9 +29,10 @@ public class CrawlDataService {
             throw new RuntimeException("No data found");
         }
 
-        final String []result = vietLottData.split("\n");
+        final String[] result = vietLottData.split("\n");
         final String currentYear = Year.now().toString();
-        StringBuilder stringBuilder = new StringBuilder();
+        final StringBuilder stringBuilder = new StringBuilder();
+        final List<VietLottModel> data = new ArrayList<>();
 
         for (String line : result) {
             VietLottModel model = objectMapper.readValue(line, VietLottModel.class);
@@ -37,37 +41,14 @@ public class CrawlDataService {
             if (localDate.getYear() == Integer.parseInt(currentYear)) {
                 stringBuilder.append(line).append("\n");
             }
+
+            data.add(model);
         }
 
         if (!stringBuilder.isEmpty()) {
             s3Service.uploadFile(currentYear, stringBuilder.toString());
         }
-    }
 
-    public void crawlData() throws IOException {
-        final String vietLottData = vietLottDataProvider.getVietLottData();
-        if (vietLottData == null || vietLottData.isEmpty()) {
-            throw new RuntimeException("No data found");
-        }
-
-        final String []result = vietLottData.split("\n");
-        String year = "2017";
-        StringBuilder stringBuilder = new StringBuilder();
-
-        for (String line : result) {
-            VietLottModel model = objectMapper.readValue(line, VietLottModel.class);
-            LocalDate localDate = LocalDate.parse(model.getDate(), DateTimeFormatter.ISO_LOCAL_DATE);
-
-            if (localDate.getYear() != Integer.parseInt(year)) {
-                s3Service.uploadFile(year, stringBuilder.toString());
-                year = String.valueOf(localDate.getYear());
-                stringBuilder.setLength(0); // reset
-            }
-            stringBuilder.append(line).append("\n");
-        }
-
-        if (!stringBuilder.isEmpty()) {
-            s3Service.uploadFile(year, stringBuilder.toString());
-        }
+        Config.data = data;
     }
 }
