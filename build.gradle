@@ -27,9 +27,15 @@ dependencies {
 	implementation 'com.fasterxml.jackson.core:jackson-databind'
 
 	// https://mvnrepository.com/artifact/org.telegram/telegrambots-spring-boot-starter
-	implementation("org.telegram:telegrambots-spring-boot-starter:6.7.0")
+	implementation "org.telegram:telegrambots-spring-boot-starter:6.7.0"
 	// https://mvnrepository.com/artifact/org.telegram/telegrambots-abilities
-	implementation("org.telegram:telegrambots-abilities:6.7.0")
+	implementation "org.telegram:telegrambots-abilities:6.7.0"
+	// https://mvnrepository.com/artifact/software.amazon.awssdk/s3
+	implementation 'com.amazonaws:aws-java-sdk-s3'
+	implementation platform('com.amazonaws:aws-java-sdk-bom:1.11.228')
+	implementation "jakarta.xml.bind:jakarta.xml.bind-api:2.3.2"
+	implementation "org.glassfish.jaxb:jaxb-runtime:2.3.2"
+	implementation 'javax.activation:activation:1.1.1'
 
 	compileOnly 'org.projectlombok:lombok'
 	annotationProcessor 'org.projectlombok:lombok'
