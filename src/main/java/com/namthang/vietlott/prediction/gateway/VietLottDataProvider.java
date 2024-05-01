@@ -1,6 +1,7 @@
 package com.namthang.vietlott.prediction.gateway;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
@@ -10,7 +11,10 @@ public class VietLottDataProvider {
 
     private final RestTemplate restTemplate;
 
+    @Value("${crawl.power645url}")
+    private String url;
+
     public String getVietLottData() {
-        return restTemplate.getForObject("https://raw.githubusercontent.com/vietvudanh/vietlott-data/master/data/power645.jsonl", String.class);
+        return restTemplate.getForObject(url, String.class);
     }
 }

@@ -3,7 +3,7 @@ package com.namthang.vietlott.prediction.bot;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.namthang.vietlott.prediction.service.PredictService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.env.Environment;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.telegram.abilitybots.api.bot.AbilityBot;
 import org.telegram.abilitybots.api.bot.BaseAbilityBot;
@@ -23,8 +23,8 @@ public class FortuneBot extends AbilityBot {
     private final ResponseHandler responseHandler;
 
     @Autowired
-    public FortuneBot(Environment env, PredictService predictService) {
-        super("6779285666:AAFhSkT592nX4k5XwT-WFs66KAJo8cFDvno", "reallyfortunebot");
+    public FortuneBot(final PredictService predictService, @Value("${bot.token}") final String token, @Value("${bot.username}") final String username) {
+        super(token, username);
         responseHandler = new ResponseHandler(silent, db, predictService);
     }
     @Override

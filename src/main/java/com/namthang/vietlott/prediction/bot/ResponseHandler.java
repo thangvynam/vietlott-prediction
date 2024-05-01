@@ -88,7 +88,7 @@ public class ResponseHandler {
                     KeyboardFactory.optionsPredict(),
                     UserState.PREDICTION_SELECTION);
         } else {
-            promptWithKeyboardForState(chatId, "We don't support it yet `\" + message.getText() + \"`. Please select from the options below",
+            promptWithKeyboardForState(chatId, "We don't support it yet \" + message.getText() + \". Please select from the options below",
                     KeyboardFactory.optionsPredict(),
                     UserState.PREDICTION_SELECTION);
         }
