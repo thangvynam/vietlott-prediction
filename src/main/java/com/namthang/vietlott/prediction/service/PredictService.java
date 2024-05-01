@@ -1,23 +1,36 @@
 package com.namthang.vietlott.prediction.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.namthang.vietlott.prediction.gateway.VietLottDataProvider;
+import com.namthang.vietlott.prediction.config.Config;
+import com.namthang.vietlott.prediction.model.VietLottModel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
 public class PredictService {
 
-    private final VietLottDataProvider vietLottDataProvider;
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    public List<Integer> predictWithAllData() {
+        final List<String> data = new ArrayList<>();
+        for (VietLottModel model : Config.data) {
+            data.addAll(Arrays.asList(model.getResult()));
+        }
 
-    public void predict() throws JsonProcessingException {
+        final Map<String, Integer> result = new HashMap<>();
+        for (String number : data) {
+            result.put(number, result.getOrDefault(number, 0) + 1);
+        }
 
-    }
+        List<Map.Entry<String, Integer>> sortedEntries = new ArrayList<>(result.entrySet());
+        sortedEntries.sort(Map.Entry.comparingByValue(Comparator.reverseOrder()));
 
-    private String getVietLottData() {
-        return vietLottDataProvider.getVietLottData();
+        List<Integer> topSixNumbers = new ArrayList<>();
+        for (int i = 0; i < Math.min(6, sortedEntries.size()); i++) {
+            topSixNumbers.add(Integer.parseInt(sortedEntries.get(i).getKey()));
+        }
+
+        Collections.sort(topSixNumbers);
+        return topSixNumbers;
     }
 }

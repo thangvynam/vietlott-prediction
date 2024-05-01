@@ -1,5 +1,7 @@
-package com.namthang.vietlott.prediction;
+package com.namthang.vietlott.prediction.bot;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.namthang.vietlott.prediction.service.PredictService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
@@ -17,12 +19,13 @@ import static org.telegram.abilitybots.api.objects.Privacy.PUBLIC;
 import static org.telegram.abilitybots.api.util.AbilityUtils.getChatId;
 
 @Component
-public class PizzaBot extends AbilityBot {
+public class FortuneBot extends AbilityBot {
     private final ResponseHandler responseHandler;
+
     @Autowired
-    public PizzaBot(Environment env) {
+    public FortuneBot(Environment env, PredictService predictService) {
         super("6779285666:AAFhSkT592nX4k5XwT-WFs66KAJo8cFDvno", "reallyfortunebot");
-        responseHandler = new ResponseHandler(silent, db);
+        responseHandler = new ResponseHandler(silent, db, predictService);
     }
     @Override
     public long creatorId() {
@@ -41,7 +44,13 @@ public class PizzaBot extends AbilityBot {
     }
 
     public Reply replyToButtons() {
-        BiConsumer<BaseAbilityBot, Update> action = (abilityBot, upd) -> responseHandler.replyToButtons(getChatId(upd), upd.getMessage());
+        BiConsumer<BaseAbilityBot, Update> action = (abilityBot, upd) -> {
+            try {
+                responseHandler.replyToButtons(getChatId(upd), upd.getMessage());
+            } catch (JsonProcessingException e) {
+                throw new RuntimeException(e);
+            }
+        };
         return Reply.of(action, Flag.TEXT, upd -> responseHandler.userIsActive(getChatId(upd)));
     }
 }
