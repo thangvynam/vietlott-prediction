@@ -22,6 +22,9 @@ import static org.telegram.abilitybots.api.util.AbilityUtils.getChatId;
 public class FortuneBot extends AbilityBot {
     private final ResponseHandler responseHandler;
 
+    @Value("${bot.chatId}")
+    private long chatId;
+
     @Autowired
     public FortuneBot(final PredictService predictService, @Value("${bot.token}") final String token, @Value("${bot.username}") final String username) {
         super(token, username);
@@ -36,7 +39,7 @@ public class FortuneBot extends AbilityBot {
         return Ability
                 .builder()
                 .name("start")
-                .info(Constants.START_DESCRIPTION)
+                .info(Constants.START_TEXT)
                 .locality(USER)
                 .privacy(PUBLIC)
                 .action(ctx -> responseHandler.replyToStart(ctx.chatId()))
@@ -52,5 +55,9 @@ public class FortuneBot extends AbilityBot {
             }
         };
         return Reply.of(action, Flag.TEXT, upd -> responseHandler.userIsActive(getChatId(upd)));
+    }
+
+    public void sendMessage(String message) {
+        silent.send(message, chatId);
     }
 }

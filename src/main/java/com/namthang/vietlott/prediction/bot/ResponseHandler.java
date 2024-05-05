@@ -12,8 +12,8 @@ import org.telegram.telegrambots.meta.api.objects.replykeyboard.ReplyKeyboardRem
 import java.util.List;
 import java.util.Map;
 
+import static com.namthang.vietlott.prediction.bot.Constants.HELP_TEXT;
 import static com.namthang.vietlott.prediction.bot.Constants.START_TEXT;
-import static com.namthang.vietlott.prediction.bot.UserState.*;
 
 public class ResponseHandler {
     private final SilentSender sender;
@@ -32,12 +32,22 @@ public class ResponseHandler {
         message.setChatId(chatId);
         message.setText(START_TEXT);
         sender.execute(message);
-        chatStates.put(chatId, AWAITING_NAME);
+        chatStates.put(chatId, UserState.AWAITING_NAME);
     }
 
     public void replyToButtons(long chatId, Message message) throws JsonProcessingException {
         if (message.getText().equalsIgnoreCase("/stop")) {
             stopChat(chatId);
+        }
+
+        if (message.getText().equalsIgnoreCase("/help")) {
+            help(chatId);
+            return;
+        }
+
+        if (message.getText().equalsIgnoreCase("/start")) {
+            replyToStart(chatId);
+            return;
         }
 
         switch (chatStates.get(chatId)) {
@@ -63,6 +73,14 @@ public class ResponseHandler {
         sender.execute(sendMessage);
     }
 
+    private void help(long chatId) {
+        SendMessage sendMessage = new SendMessage();
+        sendMessage.setChatId(chatId);
+        sendMessage.setText(HELP_TEXT);
+        sendMessage.setReplyMarkup(new ReplyKeyboardRemove(true));
+        sender.execute(sendMessage);
+    }
+
     private void promptWithKeyboardForState(long chatId, String text, ReplyKeyboard YesOrNo, UserState awaitingReorder) {
         SendMessage sendMessage = new SendMessage();
         sendMessage.setChatId(chatId);
@@ -82,13 +100,13 @@ public class ResponseHandler {
             sendMessage.setText(result.toString());
             sendMessage.setReplyMarkup(KeyboardFactory.optionsPredict());
             sender.execute(sendMessage);
-            chatStates.put(chatId, PREDICTION_SELECTION);
+            chatStates.put(chatId, UserState.PREDICTION_SELECTION);
         } else if ("Predict commonly occurring numbers by weekday".equalsIgnoreCase(message.getText())) {
             promptWithKeyboardForState(chatId, "Be about to support this feature soon! Please select from another option below",
                     KeyboardFactory.optionsPredict(),
                     UserState.PREDICTION_SELECTION);
         } else {
-            promptWithKeyboardForState(chatId, "We don't support it yet \" + message.getText() + \". Please select from the options below",
+            promptWithKeyboardForState(chatId, "We don't support it yet " + message.getText() + ". Please select from the options below",
                     KeyboardFactory.optionsPredict(),
                     UserState.PREDICTION_SELECTION);
         }
