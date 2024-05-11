@@ -22,7 +22,7 @@ public class S3Service {
 
     private final AmazonS3 s3Client;
 
-    public String uploadFile(String fileName, String data) throws IOException {
+    public void uploadFile(String fileName, String data) throws IOException {
         File file = new File(fileName);
         try (FileOutputStream fileOutputStream = new FileOutputStream(file)){
             fileOutputStream.write(data.getBytes(StandardCharsets.UTF_8));
@@ -39,7 +39,5 @@ public class S3Service {
 
         // delete file
         file.delete();
-
-        return fileName;
     }
 }
