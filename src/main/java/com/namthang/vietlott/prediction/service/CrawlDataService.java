@@ -1,7 +1,6 @@
 package com.namthang.vietlott.prediction.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.namthang.vietlott.prediction.config.Config;
 import com.namthang.vietlott.prediction.gateway.VietLottDataProvider;
 import com.namthang.vietlott.prediction.model.VietLottModel;
 import lombok.RequiredArgsConstructor;
@@ -23,7 +22,7 @@ public class CrawlDataService {
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
-    public void crawlDataDaily() throws IOException {
+    public List<VietLottModel> crawlDataDaily() throws IOException {
         final String vietLottData = vietLottDataProvider.getVietLottData();
         if (vietLottData == null || vietLottData.isEmpty()) {
             throw new RuntimeException("No data found");
@@ -49,6 +48,6 @@ public class CrawlDataService {
             s3Service.uploadFile(currentYear, stringBuilder.toString());
         }
 
-        Config.data = data;
+        return data;
     }
 }

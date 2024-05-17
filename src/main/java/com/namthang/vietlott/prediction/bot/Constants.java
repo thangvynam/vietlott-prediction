@@ -9,4 +9,7 @@ public class Constants {
                     Every day at 8 a.m., there will be a notification about the prediction result.
                     """;
     public static final String CHAT_STATES = "chatStates";
+
+    public static final String MOST_FREQUENT = "most-frequent";
+    public static final String LESS_FREQUENT = "less-frequent";
 }

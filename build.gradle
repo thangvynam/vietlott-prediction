@@ -36,6 +36,8 @@ dependencies {
 	implementation "jakarta.xml.bind:jakarta.xml.bind-api:2.3.2"
 	implementation "org.glassfish.jaxb:jaxb-runtime:2.3.2"
 	implementation 'javax.activation:activation:1.1.1'
+	// https://mvnrepository.com/artifact/com.amazonaws/aws-java-sdk-sts
+	implementation 'com.amazonaws:aws-java-sdk-sts:1.12.471'
 
 	compileOnly 'org.projectlombok:lombok'
 	annotationProcessor 'org.projectlombok:lombok'

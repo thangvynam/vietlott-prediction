@@ -1,6 +1,7 @@
 package com.namthang.vietlott.prediction.bot;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
+import com.namthang.vietlott.prediction.model.VietLottModel;
+import com.namthang.vietlott.prediction.service.CrawlDataService;
 import com.namthang.vietlott.prediction.service.PredictService;
 import org.telegram.abilitybots.api.db.DBContext;
 import org.telegram.abilitybots.api.sender.SilentSender;
@@ -9,6 +10,7 @@ import org.telegram.telegrambots.meta.api.objects.Message;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.ReplyKeyboard;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.ReplyKeyboardRemove;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
@@ -20,11 +22,13 @@ public class ResponseHandler {
     private final Map<Long, UserState> chatStates;
 
     private final PredictService predictService;
+    private final CrawlDataService crawlDataService;
 
-    public ResponseHandler(SilentSender sender, DBContext db, PredictService predictService) {
+    public ResponseHandler(SilentSender sender, DBContext db, PredictService predictService, CrawlDataService crawlDataService) {
         this.sender = sender;
         this.chatStates = db.getMap(Constants.CHAT_STATES);
         this.predictService = predictService;
+        this.crawlDataService = crawlDataService;
     }
 
     public void replyToStart(long chatId) {
@@ -35,7 +39,7 @@ public class ResponseHandler {
         chatStates.put(chatId, UserState.AWAITING_NAME);
     }
 
-    public void replyToButtons(long chatId, Message message) throws JsonProcessingException {
+    public void replyToButtons(long chatId, Message message) throws IOException {
         if (message.getText().equalsIgnoreCase("/stop")) {
             stopChat(chatId);
         }
@@ -90,13 +94,15 @@ public class ResponseHandler {
         chatStates.put(chatId, awaitingReorder);
     }
 
-    private void replyToPredictionSelection(long chatId, Message message) {
+    private void replyToPredictionSelection(long chatId, Message message) throws IOException {
         SendMessage sendMessage = new SendMessage();
         sendMessage.setChatId(chatId);
 
         if ("with all data".equalsIgnoreCase(message.getText())) {
             sendMessage.setText("Got it! Please await me a moment");
-            List<Integer> result = predictService.predictWithAllData();
+            List<VietLottModel> data = crawlDataService.crawlDataDaily();
+            Map<String, List<Integer>> result = predictService.predict(data);
+
             sendMessage.setText(result.toString());
             sendMessage.setReplyMarkup(KeyboardFactory.optionsPredict());
             sender.execute(sendMessage);

@@ -1,6 +1,6 @@
 package com.namthang.vietlott.prediction.bot;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
+import com.namthang.vietlott.prediction.service.CrawlDataService;
 import com.namthang.vietlott.prediction.service.PredictService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -14,6 +14,7 @@ import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.objects.Update;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 
+import java.io.IOException;
 import java.util.function.BiConsumer;
 
 import static org.telegram.abilitybots.api.objects.Locality.USER;
@@ -28,9 +29,10 @@ public class FortuneBot extends AbilityBot {
     private long chatId;
 
     @Autowired
-    public FortuneBot(final PredictService predictService, @Value("${bot.token}") final String token, @Value("${bot.username}") final String username) {
+    public FortuneBot(final PredictService predictService, final CrawlDataService crawlDataService,
+                      @Value("${bot.token}") final String token, @Value("${bot.username}") final String username) {
         super(token, username);
-        responseHandler = new ResponseHandler(silent, db, predictService);
+        responseHandler = new ResponseHandler(silent, db, predictService, crawlDataService);
     }
     @Override
     public long creatorId() {
@@ -52,7 +54,7 @@ public class FortuneBot extends AbilityBot {
         BiConsumer<BaseAbilityBot, Update> action = (abilityBot, upd) -> {
             try {
                 responseHandler.replyToButtons(getChatId(upd), upd.getMessage());
-            } catch (JsonProcessingException e) {
+            } catch (IOException e) {
                 throw new RuntimeException(e);
             }
         };
