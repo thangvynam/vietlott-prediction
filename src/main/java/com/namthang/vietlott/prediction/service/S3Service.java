@@ -37,6 +37,8 @@ public class S3Service {
         request.setMetadata(metadata);
         s3Client.putObject(request);
 
+        final String test = "123";
+
         // delete file
         file.delete();
     }
